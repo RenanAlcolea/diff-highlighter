@@ -1,34 +1,48 @@
 const vscode = require("vscode");
 
-const addedDecoration = vscode.window.createTextEditorDecorationType({
-  backgroundColor: "rgba(0, 255, 0, 0.15)",
+const addedLineDecoration = vscode.window.createTextEditorDecorationType({
+  backgroundColor: "rgba(0, 255, 100, 0.08)",
   isWholeLine: true,
 });
 
-const removedDecoration = vscode.window.createTextEditorDecorationType({
-  backgroundColor: "rgba(255, 0, 0, 0.15)",
+const removedLineDecoration = vscode.window.createTextEditorDecorationType({
+  backgroundColor: "rgba(255, 80, 80, 0.08)",
   isWholeLine: true,
+});
+
+const addedWordDecoration = vscode.window.createTextEditorDecorationType({
+  backgroundColor: "rgba(0, 255, 100, 0.25)",
+});
+
+const removedWordDecoration = vscode.window.createTextEditorDecorationType({
+  backgroundColor: "rgba(255, 80, 80, 0.25)",
 });
 
 function decorate(editor) {
   if (!editor) return;
 
-  const added = [];
-  const removed = [];
+  const addedLines = [];
+  const removedLines = [];
+  const addedWords = [];
+  const removedWords = [];
 
   for (let i = 0; i < editor.document.lineCount; i++) {
     const line = editor.document.lineAt(i);
     const text = line.text;
 
     if (text.startsWith("+") && !text.startsWith("+++")) {
-      added.push(line.range);
+      addedLines.push(line.range);
+      addedWords.push(new vscode.Range(i, 1, i, text.length));
     } else if (text.startsWith("-") && !text.startsWith("---")) {
-      removed.push(line.range);
+      removedLines.push(line.range);
+      removedWords.push(new vscode.Range(i, 1, i, text.length));
     }
   }
 
-  editor.setDecorations(addedDecoration, added);
-  editor.setDecorations(removedDecoration, removed);
+  editor.setDecorations(addedLineDecoration, addedLines);
+  editor.setDecorations(removedLineDecoration, removedLines);
+  editor.setDecorations(addedWordDecoration, addedWords);
+  editor.setDecorations(removedWordDecoration, removedWords);
 }
 
 function activate(context) {
